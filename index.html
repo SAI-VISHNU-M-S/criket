@@ -7,7 +7,7 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
         body {
-            background: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)), url('https://images.unsplash.com/photo-1531415074968-036ba1b575da?auto=format&fit=crop&q=80&w=2000') no-repeat center center fixed;
+            background: linear-gradient(rgba(0,0,0,0.7), rgba(0,0,0,0.7)), url('https://images.unsplash.com/photo-1531415074968-036ba1b575da?auto=format&fit=crop&q=80&w=2000') no-repeat center center fixed;
             background-size: cover;
         }
         .glass {
@@ -16,42 +16,55 @@
             border: 1px solid rgba(255, 255, 255, 0.2);
             border-radius: 24px;
         }
-        /* Style for the professional feedback markers */
         .feedback-item {
             border-left: 3px solid #3b82f6;
             padding-left: 10px;
             margin-bottom: 8px;
             background: rgba(255, 255, 255, 0.05);
-            padding: 8px;
-            border-radius: 0 8px 8px 0;
+            padding: 10px;
+            border-radius: 0 12px 12px 0;
         }
     </style>
 </head>
 <body class="min-h-screen flex flex-col items-center justify-center p-6 text-white font-sans">
 
-    <div id="hero-text" class="text-center mb-10 max-w-2xl">
+    <div id="hero-text" class="text-center mb-6 max-w-2xl">
         <h1 class="text-5xl font-extrabold mb-4 tracking-tight">Cricket Feedback System</h1>
         <p class="text-xl text-gray-300">Democratizing elite coaching. Our webapp bridges the gap between raw talent and professional technique using Computer Vision.</p>
     </div>
 
     <div id="auth-section" class="glass p-8 max-w-md w-full shadow-2xl">
-        <h2 class="text-2xl font-bold mb-6 text-center">Start Your Session</h2>
-        <form onsubmit="event.preventDefault(); showUpload();" class="space-y-4">
-            <input type="text" placeholder="Username" class="w-full p-4 rounded-xl bg-white/10 border border-white/20 outline-none focus:border-blue-500 transition" required>
-            <input type="password" placeholder="Password" class="w-full p-4 rounded-xl bg-white/10 border border-white/20 outline-none focus:border-blue-500 transition" required>
-            <button type="submit" class="w-full bg-blue-600 p-4 rounded-xl font-bold hover:bg-blue-700 transform hover:scale-[1.02] transition-all">Analyze My Form</button>
+        <h2 id="auth-title" class="text-2xl font-bold mb-6 text-center text-blue-400">Start Your Session</h2>
+        <div id="auth-status" class="text-center mb-4 text-sm font-semibold italic min-h-[1.25rem]"></div>
+
+        <form onsubmit="handleAuth(event)" class="space-y-4">
+            <input type="text" id="username" placeholder="Username" class="w-full p-4 rounded-xl bg-white/10 border border-white/20 outline-none focus:border-blue-500 transition">
+            <input type="email" id="email-field" placeholder="Email Address" class="hidden w-full p-4 rounded-xl bg-white/10 border border-white/20 outline-none focus:border-blue-500 transition">
+            <input type="password" id="password" placeholder="Password" class="w-full p-4 rounded-xl bg-white/10 border border-white/20 outline-none focus:border-blue-500 transition">
+            
+            <div class="flex items-center gap-2 px-1">
+                <input type="checkbox" id="remember-me" class="w-4 h-4 rounded border-white/20 bg-white/10 text-blue-600 focus:ring-blue-500 cursor-pointer">
+                <label for="remember-me" class="text-sm text-gray-300 cursor-pointer">Remember my credentials</label>
+            </div>
+
+            <button type="submit" id="submit-btn" class="w-full bg-blue-600 p-4 rounded-xl font-bold hover:bg-blue-700 transition-all shadow-lg">Analyze My Form</button>
         </form>
+
+        <div class="mt-6 text-center text-sm">
+            <p id="toggle-wrapper" class="text-gray-400">
+                New to the academy? <button onclick="toggleAuthMode()" class="text-blue-400 font-bold hover:underline ml-1">Register Now</button>
+            </p>
+        </div>
     </div>
 
-    <div id="main-app" class="glass p-8 max-w-6xl w-full shadow-2xl hidden">
+    <div id="main-app" class="glass p-10 max-w-6xl w-full shadow-2xl hidden relative">
+        <button onclick="logout()" class="absolute top-4 right-6 text-gray-400 hover:text-red-400 text-sm font-bold transition">Logout ⏻</button>
+        
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
-            
             <div class="space-y-6">
                 <div class="bg-blue-900/20 p-6 rounded-2xl border border-blue-500/30">
                     <h3 class="text-lg font-bold text-blue-400 mb-2">Biomechanical Analysis</h3>
-                    <p class="text-xs text-gray-300 leading-relaxed">
-                        Access high-performance metrics: Average Elbow Angle, Posture Compactness, and Frame-by-Frame correction logic.
-                    </p>
+                    <p class="text-xs text-gray-300 leading-relaxed">Access high-performance metrics: Average Elbow Angle, Posture Compactness, and Frame-by-Frame correction logic.</p>
                 </div>
 
                 <div class="bg-white/5 p-6 rounded-2xl border border-white/10">
@@ -63,20 +76,18 @@
                         <li>✅ <strong>PDF Report:</strong> Deep-dive analysis for coaching.</li>
                     </ul>
                 </div>
-                
+
                 <div class="space-y-3">
                     <div id="drop-zone" class="border-2 border-dashed border-white/30 p-10 text-center rounded-2xl cursor-pointer hover:bg-white/5 transition group">
                         <div class="text-4xl mb-2 group-hover:scale-110 transition">🎥</div>
                         <p id="file-name" class="text-gray-300">Step 1: Select Shot Video</p>
                         <input type="file" id="video-input" class="hidden" accept="video/*">
                     </div>
-                    
                     <button onclick="uploadVideo()" class="w-full bg-green-600 p-4 rounded-xl font-bold hover:bg-green-700 shadow-lg transition flex items-center justify-center gap-2">
                         <span>📤</span> Step 2: Run Pro Analysis
                     </button>
                 </div>
-
-                <div id="status" class="text-yellow-400 font-medium text-center italic"></div>
+                <div id="analysis-status" class="text-yellow-400 font-medium text-center italic"></div>
             </div>
 
             <div class="lg:col-span-2 space-y-6">
@@ -91,11 +102,10 @@
                 <div id="analysis-data" class="hidden grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div class="bg-white/10 p-6 rounded-2xl border border-white/20">
                         <h3 class="font-bold text-blue-400 mb-3 uppercase tracking-wider text-xs">AI Coaching Feedback</h3>
-                        <ul id="feedback-list" class="space-y-1 text-sm">
-                            </ul>
+                        <ul id="feedback-list" class="space-y-1 text-sm"></ul>
                     </div>
                     <div class="flex flex-col justify-center items-center p-6 bg-white/5 rounded-2xl border border-white/10">
-                        <p class="text-xs text-gray-400 mb-2 uppercase">Official Record</p>
+                        <p class="text-xs text-gray-400 mb-2 uppercase italic">Official Analysis</p>
                         <a id="download-pdf" href="#" target="_blank" class="w-full bg-white text-blue-900 font-bold p-3 rounded-xl text-center hover:bg-gray-200 transition">📄 Download Technical PDF</a>
                     </div>
                 </div>
@@ -105,15 +115,81 @@
 
     <script>
         let selectedFile = null;
-        const dz = document.getElementById('drop-zone');
-        const fileInput = document.getElementById('video-input');
+        let isLoginMode = true;
 
-        function showUpload() {
+        const authStatus = document.getElementById('auth-status');
+        const usernameInput = document.getElementById('username');
+        const passwordInput = document.getElementById('password');
+        const emailInput = document.getElementById('email-field');
+
+        window.addEventListener('DOMContentLoaded', () => {
+            const savedUser = localStorage.getItem('cricket_user');
+            const savedPass = localStorage.getItem('cricket_pass');
+            if(savedUser && savedPass) {
+                usernameInput.value = savedUser;
+                passwordInput.value = savedPass;
+                document.getElementById('remember-me').checked = true;
+            }
+        });
+
+        function toggleAuthMode() {
+            isLoginMode = !isLoginMode;
+            document.getElementById('auth-title').innerText = isLoginMode ? "Start Your Session" : "Join the Academy";
+            emailInput.classList.toggle('hidden', isLoginMode);
+            document.getElementById('toggle-wrapper').innerHTML = isLoginMode ? 
+                `New to the academy? <button onclick="toggleAuthMode()" class="text-blue-400 font-bold hover:underline ml-1">Register Now</button>` :
+                `Already have an account? <button onclick="toggleAuthMode()" class="text-blue-400 font-bold hover:underline ml-1">Login here</button>`;
+        }
+
+        async function handleAuth(event) {
+            event.preventDefault();
+            const user = usernameInput.value;
+            const pass = passwordInput.value;
+            const email = emailInput.value;
+
+            if (!user || !pass || (!isLoginMode && !email)) {
+                authStatus.innerText = "⚠️ Missing fields!";
+                authStatus.className = "text-center mb-4 text-sm font-semibold text-red-400";
+                return;
+            }
+
+            try {
+                const endpoint = isLoginMode ? '/login' : '/register';
+                const response = await fetch(`http://localhost:8001${endpoint}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username: user, password: pass, email: email })
+                });
+
+                const data = await response.json();
+                if (!response.ok) throw new Error(data.detail || "Error");
+
+                if (document.getElementById('remember-me').checked) {
+                    localStorage.setItem('cricket_user', user);
+                    localStorage.setItem('cricket_pass', pass);
+                }
+                showApp();
+            } catch (err) {
+                authStatus.innerText = `❌ ${err.message}`; // Fix for [object Object]
+                authStatus.className = "text-center mb-4 text-sm font-semibold text-yellow-400";
+            }
+        }
+
+        function showApp() {
             document.getElementById('hero-text').classList.add('hidden');
             document.getElementById('auth-section').classList.add('hidden');
             document.getElementById('main-app').classList.remove('hidden');
         }
 
+        function logout() {
+            document.getElementById('main-app').classList.add('hidden');
+            document.getElementById('hero-text').classList.remove('hidden');
+            document.getElementById('auth-section').classList.remove('hidden');
+            authStatus.innerText = "";
+        }
+
+        const dz = document.getElementById('drop-zone');
+        const fileInput = document.getElementById('video-input');
         dz.onclick = () => fileInput.click();
         fileInput.onchange = (e) => {
             selectedFile = e.target.files[0];
@@ -125,50 +201,35 @@
 
         async function uploadVideo() {
             if (!selectedFile) return alert("Please select a video file first.");
-            
-            const status = document.getElementById('status');
-            status.innerText = "Running Biomechanical Analysis... ⏳";
+            const status = document.getElementById('analysis-status');
+            status.innerText = "Analyzing Biomechanics... ⏳";
             
             const formData = new FormData();
             formData.append('file', selectedFile);
 
             try {
-                const response = await fetch('http://localhost:8001/analyze', {
-                    method: 'POST',
-                    body: formData
-                });
+                const response = await fetch('http://localhost:8001/analyze', { method: 'POST', body: formData });
                 const data = await response.json();
                 
                 status.innerText = "Analysis Complete!";
                 document.getElementById('video-placeholder').classList.add('hidden');
-                
                 const video = document.getElementById('result-video');
                 video.src = data.video_url;
                 video.classList.remove('hidden');
                 video.load();
 
-                // Injecting the metrics (Avg Angle, Compact Status, Corrections)
                 document.getElementById('analysis-data').classList.remove('hidden');
-                const list = document.getElementById('feedback-list');
-                
-                // We use the 'feedback-item' class for the professional blue-border look
-                list.innerHTML = data.feedback.map(f => `
-                    <li class="feedback-item">
-                        <span class="text-blue-300 font-semibold">${f.split(':')[0]}:</span> 
-                        <span>${f.split(':')[1] || ''}</span>
-                    </li>
-                `).join('');
-
-                const pdf = document.getElementById('download-pdf');
-                if (data.report_url) {
-                    pdf.href = data.report_url;
-                    pdf.classList.remove('hidden');
-                } else {
-                    pdf.classList.add('hidden');
-                }
+                document.getElementById('feedback-list').innerHTML = data.feedback.map(f => {
+                    const isShot = f.includes("Shot");
+                    return `
+                        <li class="feedback-item ${isShot ? 'border-green-500 bg-green-500/10' : ''}">
+                            <span class="${isShot ? 'text-green-400' : 'text-blue-300'} font-bold">${f.split(':')[0]}:</span> 
+                            <span>${f.split(':')[1] || ''}</span>
+                        </li>`;
+                }).join('');
+                if (data.report_url) document.getElementById('download-pdf').href = data.report_url;
             } catch (err) {
-                status.innerText = "Server connection lost. Try restarting backend.";
-                console.error(err);
+                status.innerText = "Error: Backend unreachable.";
             }
         }
     </script>

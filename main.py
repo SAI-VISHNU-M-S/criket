@@ -2,12 +2,13 @@ import os
 import uuid
 import shutil
 from pathlib import Path
-from fastapi import FastAPI, UploadFile, File, Request, Form, BackgroundTasks
+from pydantic import BaseModel
+from fastapi import FastAPI, UploadFile, File, Request, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from starlette.concurrency import run_in_threadpool
 
-# Corrected Import
+# Ensure the import path is correct based on your folder structure
 from backend.shot_analyzer import process_video
 
 app = FastAPI()
@@ -20,7 +21,7 @@ app.add_middleware(
 )
 
 # Setup paths
-BASE_DIR = Path(__file__).resolve().parent
+BASE_DIR = Path(__file__).resolve().parent.parent # Adjusted for backend/ folder
 UPLOAD_DIR = BASE_DIR / "uploads"
 OUTPUT_DIR = BASE_DIR / "outputs"
 REPORT_DIR = BASE_DIR / "reports"
@@ -28,20 +29,35 @@ REPORT_DIR = BASE_DIR / "reports"
 for folder in [UPLOAD_DIR, OUTPUT_DIR, REPORT_DIR]:
     folder.mkdir(parents=True, exist_ok=True)
 
-# Static serving
 app.mount("/outputs", StaticFiles(directory=OUTPUT_DIR), name="outputs")
 app.mount("/reports", StaticFiles(directory=REPORT_DIR), name="reports")
 
-@app.get("/")
-async def root():
-    return {"message": "Cricket AI Backend Running on Port 8001"}
+# Simple In-Memory DB
+users_db = {}
+
+# --- Pydantic Models for JSON parsing (Fixes 422 Error) ---
+class AuthSchema(BaseModel):
+    username: str
+    password: str
+    email: str = None # Optional for login
+
+@app.post("/register")
+async def register(user: AuthSchema):
+    if user.username in users_db:
+        raise HTTPException(status_code=400, detail="User already exists")
+    users_db[user.username] = {"password": user.password, "email": user.email}
+    return {"message": "Success"}
 
 @app.post("/login")
-async def login(username: str = Form(...), password: str = Form(...)):
-    return {"message": "Success", "user": username}
+async def login(user: AuthSchema):
+    # This now accepts JSON, matching your frontend fetch call
+    stored_user = users_db.get(user.username)
+    if not stored_user or stored_user["password"] != user.password:
+        raise HTTPException(status_code=401, detail="Invalid credentials")
+    return {"message": "Success", "user": user.username}
 
 @app.post("/analyze")
-async def analyze_video(request: Request, background_tasks: BackgroundTasks, file: UploadFile = File(...)):
+async def analyze_video(request: Request, file: UploadFile = File(...)):
     file_id = str(uuid.uuid4())
     input_path = UPLOAD_DIR / f"{file_id}_{file.filename}"
     output_filename = f"out_{file_id}.mp4"
@@ -52,7 +68,7 @@ async def analyze_video(request: Request, background_tasks: BackgroundTasks, fil
     with input_path.open("wb") as buffer:
         shutil.copyfileobj(file.file, buffer)
     
-    # Run heavy processing in a threadpool to avoid blocking
+    # process_video returns (is_compact, feedback_list)
     is_appropriate, feedback = await run_in_threadpool(
         process_video, str(input_path), str(output_path), str(report_path)
     )
@@ -60,7 +76,7 @@ async def analyze_video(request: Request, background_tasks: BackgroundTasks, fil
     base_url = str(request.base_url).rstrip("/")
     return {
         "video_url": f"{base_url}/outputs/{output_filename}",
-        "report_url": f"{base_url}/reports/{report_filename}" if not is_appropriate else None,
+        "report_url": f"{base_url}/reports/{report_filename}",
         "is_appropriate": is_appropriate,
         "feedback": feedback
     }
