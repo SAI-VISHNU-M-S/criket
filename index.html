@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cricket AI Pro | Elite Coaching</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            background: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)), url('https://images.unsplash.com/photo-1531415074968-036ba1b575da?auto=format&fit=crop&q=80&w=2000') no-repeat center center fixed;
+            background-size: cover;
+        }
+        .glass {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 24px;
+        }
+        /* Style for the professional feedback markers */
+        .feedback-item {
+            border-left: 3px solid #3b82f6;
+            padding-left: 10px;
+            margin-bottom: 8px;
+            background: rgba(255, 255, 255, 0.05);
+            padding: 8px;
+            border-radius: 0 8px 8px 0;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-center p-6 text-white font-sans">
+
+    <div id="hero-text" class="text-center mb-10 max-w-2xl">
+        <h1 class="text-5xl font-extrabold mb-4 tracking-tight">Cricket Feedback System</h1>
+        <p class="text-xl text-gray-300">Democratizing elite coaching. Our webapp bridges the gap between raw talent and professional technique using Computer Vision.</p>
+    </div>
+
+    <div id="auth-section" class="glass p-8 max-w-md w-full shadow-2xl">
+        <h2 class="text-2xl font-bold mb-6 text-center">Start Your Session</h2>
+        <form onsubmit="event.preventDefault(); showUpload();" class="space-y-4">
+            <input type="text" placeholder="Username" class="w-full p-4 rounded-xl bg-white/10 border border-white/20 outline-none focus:border-blue-500 transition" required>
+            <input type="password" placeholder="Password" class="w-full p-4 rounded-xl bg-white/10 border border-white/20 outline-none focus:border-blue-500 transition" required>
+            <button type="submit" class="w-full bg-blue-600 p-4 rounded-xl font-bold hover:bg-blue-700 transform hover:scale-[1.02] transition-all">Analyze My Form</button>
+        </form>
+    </div>
+
+    <div id="main-app" class="glass p-8 max-w-6xl w-full shadow-2xl hidden">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            
+            <div class="space-y-6">
+                <div class="bg-blue-900/20 p-6 rounded-2xl border border-blue-500/30">
+                    <h3 class="text-lg font-bold text-blue-400 mb-2">Biomechanical Analysis</h3>
+                    <p class="text-xs text-gray-300 leading-relaxed">
+                        Access high-performance metrics: Average Elbow Angle, Posture Compactness, and Frame-by-Frame correction logic.
+                    </p>
+                </div>
+
+                <div class="bg-white/5 p-6 rounded-2xl border border-white/10">
+                    <h3 class="text-lg font-bold text-blue-400 mb-2">What you get:</h3>
+                    <ul class="text-sm space-y-3 text-gray-200">
+                        <li>✅ <strong>Biometric Overlay:</strong> Visual skeletal tracking.</li>
+                        <li>✅ <strong>Angle Metrics:</strong> Average & Peak elbow extension.</li>
+                        <li>✅ <strong>Posture Status:</strong> AI-determined compactness score.</li>
+                        <li>✅ <strong>PDF Report:</strong> Deep-dive analysis for coaching.</li>
+                    </ul>
+                </div>
+                
+                <div class="space-y-3">
+                    <div id="drop-zone" class="border-2 border-dashed border-white/30 p-10 text-center rounded-2xl cursor-pointer hover:bg-white/5 transition group">
+                        <div class="text-4xl mb-2 group-hover:scale-110 transition">🎥</div>
+                        <p id="file-name" class="text-gray-300">Step 1: Select Shot Video</p>
+                        <input type="file" id="video-input" class="hidden" accept="video/*">
+                    </div>
+                    
+                    <button onclick="uploadVideo()" class="w-full bg-green-600 p-4 rounded-xl font-bold hover:bg-green-700 shadow-lg transition flex items-center justify-center gap-2">
+                        <span>📤</span> Step 2: Run Pro Analysis
+                    </button>
+                </div>
+
+                <div id="status" class="text-yellow-400 font-medium text-center italic"></div>
+            </div>
+
+            <div class="lg:col-span-2 space-y-6">
+                <div class="relative">
+                    <video id="result-video" controls class="w-full rounded-2xl border border-white/20 hidden shadow-2xl"></video>
+                    <div id="video-placeholder" class="aspect-video bg-black/40 rounded-2xl flex flex-col items-center justify-center text-gray-500 border border-white/10">
+                        <span class="text-4xl mb-3">🏏</span>
+                        <p>Biometric tracking will appear here</p>
+                    </div>
+                </div>
+
+                <div id="analysis-data" class="hidden grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="bg-white/10 p-6 rounded-2xl border border-white/20">
+                        <h3 class="font-bold text-blue-400 mb-3 uppercase tracking-wider text-xs">AI Coaching Feedback</h3>
+                        <ul id="feedback-list" class="space-y-1 text-sm">
+                            </ul>
+                    </div>
+                    <div class="flex flex-col justify-center items-center p-6 bg-white/5 rounded-2xl border border-white/10">
+                        <p class="text-xs text-gray-400 mb-2 uppercase">Official Record</p>
+                        <a id="download-pdf" href="#" target="_blank" class="w-full bg-white text-blue-900 font-bold p-3 rounded-xl text-center hover:bg-gray-200 transition">📄 Download Technical PDF</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let selectedFile = null;
+        const dz = document.getElementById('drop-zone');
+        const fileInput = document.getElementById('video-input');
+
+        function showUpload() {
+            document.getElementById('hero-text').classList.add('hidden');
+            document.getElementById('auth-section').classList.add('hidden');
+            document.getElementById('main-app').classList.remove('hidden');
+        }
+
+        dz.onclick = () => fileInput.click();
+        fileInput.onchange = (e) => {
+            selectedFile = e.target.files[0];
+            if(selectedFile) {
+                document.getElementById('file-name').innerText = "Selected: " + selectedFile.name;
+                dz.classList.add('border-blue-500', 'bg-blue-500/10');
+            }
+        };
+
+        async function uploadVideo() {
+            if (!selectedFile) return alert("Please select a video file first.");
+            
+            const status = document.getElementById('status');
+            status.innerText = "Running Biomechanical Analysis... ⏳";
+            
+            const formData = new FormData();
+            formData.append('file', selectedFile);
+
+            try {
+                const response = await fetch('http://localhost:8001/analyze', {
+                    method: 'POST',
+                    body: formData
+                });
+                const data = await response.json();
+                
+                status.innerText = "Analysis Complete!";
+                document.getElementById('video-placeholder').classList.add('hidden');
+                
+                const video = document.getElementById('result-video');
+                video.src = data.video_url;
+                video.classList.remove('hidden');
+                video.load();
+
+                // Injecting the metrics (Avg Angle, Compact Status, Corrections)
+                document.getElementById('analysis-data').classList.remove('hidden');
+                const list = document.getElementById('feedback-list');
+                
+                // We use the 'feedback-item' class for the professional blue-border look
+                list.innerHTML = data.feedback.map(f => `
+                    <li class="feedback-item">
+                        <span class="text-blue-300 font-semibold">${f.split(':')[0]}:</span> 
+                        <span>${f.split(':')[1] || ''}</span>
+                    </li>
+                `).join('');
+
+                const pdf = document.getElementById('download-pdf');
+                if (data.report_url) {
+                    pdf.href = data.report_url;
+                    pdf.classList.remove('hidden');
+                } else {
+                    pdf.classList.add('hidden');
+                }
+            } catch (err) {
+                status.innerText = "Server connection lost. Try restarting backend.";
+                console.error(err);
+            }
+        }
+    </script>
+</body>
+</html>
